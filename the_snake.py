@@ -57,9 +57,9 @@ class Apple(GameObject):
     """
 
     def __init__(self) -> None:
+        super().__init__()
         self.randomize_position()
         self.body_color = APPLE_COLOR
-        super().__init__()
 
     def randomize_position(self) -> None:
         """
@@ -85,19 +85,19 @@ class Snake(GameObject):
     """
 
     def __init__(self) -> None:
+        self.positions = [(GRID_WIDTH // 2 * GRID_SIZE, GRID_HEIGHT // 2
+                           * GRID_SIZE)]
+        self.direction = RIGHT
         self.reset()
         super().__init__()
 
     def reset(self) -> None:
         """Resets the snake to its initial state"""
         self.length = 1
-        self.positions = [(GRID_WIDTH // 2 * GRID_SIZE, GRID_HEIGHT // 2
-                           * GRID_SIZE)]
-        self.direction = RIGHT
+        self.positions = [self.get_head_position()]
         self.next_direction = None
         self.body_color = SNAKE_COLOR
         self.last = self.positions[-1]
-        screen.fill(BOARD_BACKGROUND_COLOR)
 
     def update_direction(self) -> None:
         """Updates the snake's movement direction"""
@@ -188,10 +188,14 @@ def main():
         snake.move()
         if snake.get_head_position() == apple.position:
             snake.length += 1
-            apple.randomize_position()
+            while True:
+                apple.randomize_position()
+                if apple.position not in snake.positions[1:]:
+                    break
 
         if snake.get_head_position() in snake.positions[1:]:
             snake.reset()
+            screen.fill(BOARD_BACKGROUND_COLOR)
 
         snake.draw()
         apple.draw()
